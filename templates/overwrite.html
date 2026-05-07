@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Overwrite File</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>File Already Exists</h1>
+
+    <p>A file with this name already exists.</p>
+
+    <p>Do you want to overwrite it?</p>
+
+    <form action="/overwrite-file" method="POST" enctype="multipart/form-data">
+
+        <input type="hidden" name="current_folder" value="{{ current_folder or '' }}">
+
+        <input type="file" name="file" required>
+
+        <button type="submit">Overwrite File</button>
+
+    </form>
+
+    <br>
+
+    <a href="/dashboard">
+        <button>Cancel</button>
+    </a>
+
+</div>
+
+</body>
+</html>
