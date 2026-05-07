@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dropbox Clone Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+    <script type="module" src="{{ url_for('static', path='/firebase-login.js') }}"></script>
+</head>
+<body>
+
+<div class="container">
+    <h1>Dropbox Clone</h1>
+
+    <div id="login-box" hidden="true">
+        <p>Sign up or sign in to continue</p>
+
+        Email: <input type="email" id="email"><br>
+        Password: <input type="password" id="password"><br>
+
+        <button id="login">Login</button>
+        <button id="sign-up">Sign Up</button>
+    </div>
+
+    <button id="sign-out" hidden="true">Sign Out</button>
+</div>
+
+</body>
+</html>
