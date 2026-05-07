@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+    <script type="module" src="{{ url_for('static', path='/firebase-login.js') }}"></script>
+</head>
+<body>
+
+<div class="container">
+    <h1>Dashboard</h1>
+
+    <p>Logged in as: {{ user_email }}</p>
+
+    <p>
+        Current directory:
+        {% if current_folder_name %}
+            /{{ current_folder_name }}
+        {% else %}
+            /
+        {% endif %}
+    </p>
+
+    {% if error == "exists" %}
+        <p class="error">Folder already exists</p>
+    {% endif %}
+
+    {% if error == "folder_not_empty" %}
+        <p class="error">Cannot delete non-empty folder</p>
+    {% endif %}
+
+    {% if error == "file_exists" %}
+        <p class="error">File already exists in this folder</p>
+    {% endif %}
+
+    {% if current_folder %}
+        {% if parent_folder %}
+            <a href="/dashboard?folder={{ parent_folder }}">
+                <button>⬅ Back</button>
+            </a>
+        {% else %}
+            <a href="/dashboard">
+                <button>⬅ Back</button>
+            </a>
+        {% endif %}
+    {% endif %}
+
+    <h2>Create Folder</h2>
+
+    <form action="/create-folder" method="POST">
+        <input type="hidden" name="current_folder" value="{{ current_folder or '' }}">
+        <input type="text" name="folder_name" placeholder="Enter folder name" required>
+        <button type="submit">Create Folder</button>
+    </form>
+
+    <h2>Upload File</h2>
+
+    <form action="/upload-file" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="current_folder" value="{{ current_folder or '' }}">
+        <input type="file" name="file" required>
+        <button type="submit">Upload File</button>
+    </form>
+
+    <h2>Your Folders</h2>
+
+    {% if folders %}
+        {% for folder in folders %}
+            <div class="item-row">
+                <span>
+                    <a href="/dashboard?folder={{ folder.id }}">📁 {{ folder.name }}</a>
+                </span>
+
+                <div class="item-actions">
+                    <a href="/delete-folder/{{ folder.id }}">
+                        <button>Delete</button>
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No folders yet.</p>
+    {% endif %}
+
+    <h2>Your Files</h2>
+
+    <a href="/global-duplicates">
+        <button>Check Global Duplicates</button>
+    </a>
+
+    {% if files %}
+        {% for file in files %}
+            <div class="item-row">
+                <span>
+                    {% if file.duplicate %}
+                        <span class="duplicate">📄 {{ file.name }} (Duplicate)</span>
+                    {% else %}
+                        📄 {{ file.name }}
+                    {% endif %}
+                </span>
+
+                <div class="item-actions">
+                    <a href="/download-file/{{ file.id }}">
+                        <button>Download</button>
+                    </a>
+
+                    <a href="/delete-file/{{ file.id }}">
+                        <button>Delete</button>
+                    </a>
+
+                    <form action="/share-file/{{ file.id }}" method="POST">
+                        <input type="email" name="email" placeholder="Share with email" required>
+                        <button type="submit">Share</button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No files yet.</p>
+    {% endif %}
+
+    <h2>Shared With Me</h2>
+
+    {% if shared_files %}
+
+        {% for file in shared_files %}
+
+            <div class="item-row">
+
+                <span>
+                    📄 {{ file.name }}
+                </span>
+
+                <div class="item-actions">
+
+                    <a href="/download-file/{{ file.id }}">
+                        <button>Download</button>
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No shared files.</p>
+
+    {% endif %}
+
+    <br>
+
+    <button id="sign-out">Logout</button>
+    <div id="login-box" hidden="true"></div>
+</div>
+
+</body>
+</html>
